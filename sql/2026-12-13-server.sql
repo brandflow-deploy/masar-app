@@ -103,3 +103,17 @@ revoke all on function public.admin_set_status(uuid, text) from anon;
 grant execute on function public.admin_list_users() to authenticated;
 grant execute on function public.admin_set_status(uuid, text) to authenticated;
 grant execute on function public.cancel_my_account() to authenticated;
+
+-- admin check that also works when the admin row only carries the email
+create or replace function public.masar_is_admin()
+returns boolean
+language sql
+stable
+security definer
+set search_path = public, auth
+as $$
+  select coalesce(auth.jwt() ->> 'email', '') = 'belvoura@gmail.com'
+      or exists (select 1 from public.app_admins a where a.user_id = auth.uid());
+$$;
+revoke all on function public.masar_is_admin() from anon;
+grant execute on function public.masar_is_admin() to authenticated;

@@ -545,7 +545,7 @@ function cloudCard(){
 var isAdmin=false, adminChecked=false;
 function checkAdmin(){
   if(!ON||!sb||!sess){ isAdmin=false; adminChecked=false; return }
-  sb.rpc('is_app_admin').then(function(r){
+  sb.rpc('masar_is_admin').then(function(r){
     var v=!r.error&&r.data===true, was=isAdmin;
     isAdmin=v; adminChecked=true;
     if(v!==was) render();
@@ -649,6 +649,7 @@ function xlsxBytes(header,rows,sheetName){
 var adminRows=null, cancelArmed=false;
 function adminPanel(){
   if(!isAdmin) return '';
+  if(adminRows===null){ setTimeout(function(){ try{A.aload()}catch(e){} }, 30); }
   var rows=adminRows, body;
   if(!rows) body='<div class="mut">'+t('adminBody')+'</div>';
   else if(!rows.length) body='<div class="mut">'+t('adminEmpty')+'</div>';
