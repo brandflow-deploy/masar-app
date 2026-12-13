@@ -1,5 +1,5 @@
 /* Masar service worker: app shell offline + self update */
-var V = 'masar-v2';
+var V = 'masar-v4';
 var SHELL = [
   './',
   './index.html',
@@ -83,15 +83,43 @@ self.addEventListener('fetch', function (e) {
   );
 });
 
-/* task reminders: tap the notification to open the app */
+
+/* real Web Push: fires even when the app is closed, once a server sends with VAPID keys */
+self.addEventListener('push', function (e) {
+  var d = {};
+  try { d = e.data ? e.data.json() : {}; } catch (err) { d = { body: e.data ? e.data.text() : '' }; }
+  var title = d.title || 'مسار';
+  e.waitUntil(
+    self.registration.showNotification(title, {
+      body: d.body || '',
+      icon: 'icons/icon-192.png',
+      badge: 'icons/icon-192.png',
+      tag: 'masar-' + (d.taskId || 'push'),
+      renotify: true,
+      vibrate: [90, 60, 90],
+      lang: d.lang || 'ar',
+      data: { taskId: d.taskId || '', url: d.url || '' }
+    })
+  );
+});
+/* task reminders: tap the notification to open that task in the app */
 self.addEventListener('notificationclick', function (e) {
   e.notification.close();
+  var d = (e.notification && e.notification.data) || {};
+  var tid = d.taskId || '';
   e.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (list) {
       for (var i = 0; i < list.length; i++) {
-        if ('focus' in list[i]) return list[i].focus();
+        var c = list[i];
+        if (c.url && c.url.indexOf(self.location.origin) === 0 && c.focus) {
+          return c.focus().then(function (cl) {
+            if (tid && cl && cl.postMessage) cl.postMessage({ type: 'openTask', id: tid });
+            return cl;
+          });
+        }
       }
-      if (self.clients.openWindow) return self.clients.openWindow('./');
+      var url = './' + (tid ? '?task=' + encodeURIComponent(tid) : '');
+      if (self.clients.openWindow) return self.clients.openWindow(url);
     })
   );
 });
