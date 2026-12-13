@@ -96,7 +96,7 @@ function rowsFromState(){
     }
     if(role==='owner'||role==='editor'){
       (c.exp||[]).forEach(function(e){R.expenses.push({id:e.id,calc_id:c.id,owner_id:me,item:e.item||'',amt:Number(e.amt||0),from_place:e.from||'',note:e.note||'',cat:catName(c,e),date:e.date||null,sup:e.sup||null,link_page:e.linkPage||null,link_product:e.linkProd||null})});
-      (c.inc||[]).forEach(function(e){R.incomes.push({id:e.id,calc_id:c.id,owner_id:me,item:e.item||'',amt:Number(e.amt||0),src:e.src||'',date:e.date||null})});
+      (c.inc||[]).forEach(function(e){R.incomes.push({id:e.id,calc_id:c.id,owner_id:me,item:e.item||'',amt:Number(e.amt||0),src:e.src||'',date:e.date||null,customer:e.cust||null,link_page:e.linkPage||null,link_product:e.linkProd||null})});
     }
   });
   var p=S.profile||{};
@@ -117,8 +117,8 @@ function up(table,rows,conflict){
     var msg=(r.error.message||'')+' '+(r.error.details||'')+' '+(r.error.code||'');
     if(!stripCols[table]&&/column|does not exist|schema|PGRST204|42703/i.test(msg)){
       stripCols[table]=true;
-      console.warn('sync: '+table+' is missing new columns, retrying without them. Run sql/2026-12-13-features.sql');
-      var keep=['sup','link_page','link_product','time'];
+      console.warn('sync: '+table+' is missing new columns, retrying without them. Run sql/2026-12-13-features.sql and sql/2026-12-13-income-customers.sql');
+      var keep=['sup','customer','link_page','link_product','time'];
       var rows2=rows.map(function(o){var c={};for(var k in o){if(keep.indexOf(k)<0)c[k]=o[k]}return c});
       return sb.from(table).upsert(rows2,{onConflict:conflict||'id'}).then(function(r2){ if(r2.error) throw r2.error; });
     }
@@ -153,7 +153,7 @@ function applySrv(sv){
   var mem={},exp={},inc={};
   (sv.members||[]).forEach(function(m){ (mem[m.calc_id]=mem[m.calc_id]||[]).push({email:m.email,role:m.role}) });
   (sv.expenses||[]).forEach(function(e){ (exp[e.calc_id]=exp[e.calc_id]||[]).push({id:e.id,item:e.item||'',amt:Number(e.amt||0),from:e.from_place||'',note:e.note||'',cat:e.cat||'',date:e.date||'',sup:e.sup||'',linkPage:e.link_page||'',linkProd:e.link_product||''}) });
-  (sv.incomes||[]).forEach(function(e){ (inc[e.calc_id]=inc[e.calc_id]||[]).push({id:e.id,item:e.item||'',amt:Number(e.amt||0),src:e.src||'',date:e.date||''}) });
+  (sv.incomes||[]).forEach(function(e){ (inc[e.calc_id]=inc[e.calc_id]||[]).push({id:e.id,item:e.item||'',amt:Number(e.amt||0),src:e.src||'',date:e.date||'',cust:e.customer||'',linkPage:e.link_page||'',linkProd:e.link_product||''}) });
   S.calcs=(sv.calcs||[]).map(function(c){
     return {id:c.id,owner_id:c.owner_id,name:c.name||'',cur:c.cur||'EGP',budget:Number(c.budget||0),limit:Number(c.lim||80),
       cats:c.cats||[],catLimits:c.cat_limits||{},members:mem[c.id]||[],exp:exp[c.id]||[],inc:inc[c.id]||[]};
@@ -343,6 +343,13 @@ function mascotSrc(){
   ].join('');
   document.head.appendChild(st);
 })();
+/* where a confirmation email should come back to: this same page, path included */
+function redirectTarget(){
+  var p=location.pathname.replace(/index\.html?$/i,'');
+  var last=p.split('/').pop();
+  if(last&&last.indexOf('.')<0)p+='/';
+  return location.origin+p;
+}
 function val(id){var e=document.getElementById(id);return e?(e.value||'').trim():''}
 var ICON={user:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c1.4-3.4 4.2-5 7.5-5s6.1 1.6 7.5 5"/></svg>',
   lock:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="10.5" width="14" height="9.5" rx="2.5"/><path d="M8.2 10.5V8a3.8 3.8 0 0 1 7.6 0v2.5"/></svg>',
@@ -391,7 +398,7 @@ function doAuth(){
     if(!ag||ag<10||ag>100){note(t('ageNeed'));render();return}
   }
   var p = authMode==='signup'
-    ? sb.auth.signUp({email:email,password:pass,options:{data:{name:val('au-name'),phone:val('au-phone'),age:parseInt(val('au-age'),10)||null}}})
+    ? sb.auth.signUp({email:email,password:pass,options:{data:{name:val('au-name'),phone:val('au-phone'),age:parseInt(val('au-age'),10)||null},emailRedirectTo:redirectTarget()}})
     : sb.auth.signInWithPassword({email:email,password:pass});
   p.then(function(r){
     if(r.error){
