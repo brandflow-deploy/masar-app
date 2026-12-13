@@ -584,7 +584,7 @@ return `<div class="item"><div class="sp"><b>${esc(e.item)}</b><div class="mut">
 
 /* ---------- notifications + character sounds (2026-12) ---------- */
 function notifPerm(){try{return (typeof Notification!=='undefined')?Notification.permission:'unsupported'}catch(e){return 'unsupported'}}
-function askNotif(){if(typeof Notification==='undefined')return;try{Notification.requestPermission().then(function(){render()})}catch(e){}}
+function askNotif(){if(typeof Notification==='undefined')return;try{Notification.requestPermission().then(function(p){try{if(p==='granted'&&window.masarCloud&&masarCloud.push)masarCloud.push.subscribe()}catch(e){}render()})}catch(e){}}
 function notifTitle(){return t('remTitle')+' · '+APP_NAME[S.lang]}
 function notifOpts(data){
  const d=data||{};
@@ -805,7 +805,7 @@ trole(d){const k=d.k,i=S.profile.roles.indexOf(k);if(i>=0)S.profile.roles.splice
 tstage(d){S.profile.stage=d.k;tsel={};render()},
 tpick(d){const i=d.k;tsel[i]=!tsel[i];render()},
 tadd(){const l=tplList(),sel=l.filter((x,i)=>tsel[i]);if(!sel.length)return;sel.forEach(x=>S.tasks.push({id:uid(),title:S.lang==='ar'?x.ar:x.en,pr:x.pr,due:todayS(),rep:'none',done:false}));tsel={};route={p:'tasks'};setMood('celebrate',2600)},
-ntoggle(d){const k=d.k;S.notif[k]=!S.notif[k];if(k==='on'&&S.notif.on)askNotif()},
+ntoggle(d){const k=d.k;S.notif[k]=!S.notif[k];if(k==='on'&&S.notif.on)askNotif();if(k==='on'&&!S.notif.on){try{if(window.masarCloud&&masarCloud.push)masarCloud.push.unsubscribe()}catch(e){}}},
 nset(d){S.notif[d.k]=Number(d.v)},
 nask(){askNotif()},
 cpreview(d){charSound(d.k||'preview')},ntest(){const x=(S.tasks||[]).find(function(y){return !y.done})||(S.tasks||[])[0];if(notifPerm()!=='granted'){askNotif();return}pushNotif(notifTitle(),x?x.title:t('remTitle'),{taskId:x?x.id:''})},

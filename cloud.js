@@ -13,7 +13,7 @@ var I={
   loginTitle:'ادخل على حسابك',loginSub:'بياناتك بتتحفظ على السيرفر وتفتحها من أي جهاز.',
   orWith:'أو',googleBtn:'الدخول بجوجل',
   noAccount:'معندكش حساب؟',haveAccount:'عندك حساب بالفعل؟',forgot:'نسيت الباسورد؟',
-  authErr:'مش عارف أدخل. راجع الإيميل والباسورد.',confirmSent:'بعتنا إيميل تأكيد على {email}. افتح اللينك من الإيميل وبعدين ادخل بحسابك.',confirmNeeded:'الإيميل ده لسه مش متأكد. افتح لينك التأكيد اللي بعتناه الأول.',authNeed:'اكتب الإيميل والباسورد.',resetSent:'بعتنالك لينك تغيير الباسورد على الإيميل.',resetNeed:'اكتب الإيميل الأول.',
+  adminPanel:'لوحة الإدارة',adminBody:'اضغط «اعرض المسجلين» تشوف كل اللي سجلوا وحالة كل حساب.',adminEmpty:'مفيش حسابات لسه.',adminShow:'اعرض المسجلين',adminRefresh:'تحديث',adminCount:'{n} حساب',adminLoad:'بتحميل…',stActive:'نشط',stCancelled:'لغى الحساب',stCancel:'علّمه ملغي',stRestore:'رجّعه',cancelMine:'إلغاء حسابي',cancelMineSub:'الحساب بيتقفل ومش هتقدر تدخل تاني. بياناتك بتفضل محفوظة زي ما هي.',cancelConfirm:'متأكدة إنك عايزة تلغي حسابك؟',cancelYes:'أيوه، الغيه',cancelNo:'لا، رجعني',cancelledNote:'الحساب اتقفل. بياناتك لسه محفوظة، ولو عايزة ترجعي كلمينا.',cancelFail:'مش عارف ألغي الحساب دلوقتي. جرب تاني.',authErr:'مش عارف أدخل. راجع الإيميل والباسورد.',confirmSent:'بعتنا إيميل تأكيد على {email}. افتح اللينك من الإيميل وبعدين ادخل بحسابك.',confirmNeeded:'الإيميل ده لسه مش متأكد. افتح لينك التأكيد اللي بعتناه الأول.',authNeed:'اكتب الإيميل والباسورد.',resetSent:'بعتنالك لينك تغيير الباسورد على الإيميل.',resetNeed:'اكتب الإيميل الأول.',
   loading:'لحظة…',cloud:'السيرفر والمزامنة',cloudOff:'مش متوصل',signedInAs:'داخل بحساب',signOut:'تسجيل الخروج',
   syncNow:'تحديث من السيرفر',synced:'متزامن',syncing:'بيزامن…',syncFail:'المزامنة وقعت، هحاول تاني',
   exportBtn:'تصدير نسخة من بياناتي',importBtn:'استيراد نسخة',importTitle:'مراجعة الاستيراد',importNew:'جديد',
@@ -31,7 +31,7 @@ var I={
   loginTitle:'Sign in to your account',loginSub:'Your data is saved on the server and opens on any device.',
   orWith:'or',googleBtn:'Continue with Google',
   noAccount:'No account yet?',haveAccount:'Already have an account?',forgot:'Forgot password?',
-  authErr:'Could not sign in. Check the email and password.',confirmSent:'We sent a confirmation email to {email}. Open the link in it, then sign in.',confirmNeeded:'This email is not confirmed yet. Open the confirmation link we sent first.',authNeed:'Enter your email and password.',resetSent:'A password reset link is on its way.',resetNeed:'Enter your email first.',
+  adminPanel:'Admin',adminBody:'Press “show signups” to see everyone and their account status.',adminEmpty:'No accounts yet.',adminShow:'Show signups',adminRefresh:'Refresh',adminCount:'{n} accounts',adminLoad:'Loading…',stActive:'Active',stCancelled:'Cancelled',stCancel:'Mark cancelled',stRestore:'Restore',cancelMine:'Cancel my account',cancelMineSub:'The account closes and you cannot sign in again. Your data stays exactly as it is.',cancelConfirm:'Cancel your account?',cancelYes:'Yes, cancel it',cancelNo:'No, go back',cancelledNote:'This account is closed. Your data is still saved.',cancelFail:'Could not cancel right now. Try again.',authErr:'Could not sign in. Check the email and password.',confirmSent:'We sent a confirmation email to {email}. Open the link in it, then sign in.',confirmNeeded:'This email is not confirmed yet. Open the confirmation link we sent first.',authNeed:'Enter your email and password.',resetSent:'A password reset link is on its way.',resetNeed:'Enter your email first.',
   loading:'One moment…',cloud:'Server and sync',cloudOff:'Not connected',signedInAs:'Signed in as',signOut:'Sign out',
   syncNow:'Refresh from server',synced:'Synced',syncing:'Syncing…',syncFail:'Sync failed, retrying',
   exportBtn:'Export a copy of my data',importBtn:'Import a copy',importTitle:'Review import',importNew:'new',
@@ -154,6 +154,8 @@ function applySrv(sv){
   (sv.members||[]).forEach(function(m){ (mem[m.calc_id]=mem[m.calc_id]||[]).push({email:m.email,role:m.role}) });
   (sv.expenses||[]).forEach(function(e){ (exp[e.calc_id]=exp[e.calc_id]||[]).push({id:e.id,item:e.item||'',amt:Number(e.amt||0),from:e.from_place||'',note:e.note||'',cat:e.cat||'',date:e.date||'',sup:e.sup||'',linkPage:e.link_page||'',linkProd:e.link_product||''}) });
   (sv.incomes||[]).forEach(function(e){ (inc[e.calc_id]=inc[e.calc_id]||[]).push({id:e.id,item:e.item||'',amt:Number(e.amt||0),src:e.src||'',date:e.date||'',cust:e.customer||'',linkPage:e.link_page||'',linkProd:e.link_product||''}) });
+  if(sv.profile&&sv.profile.status)S.profile.status=sv.profile.status;
+  if(sv.profile&&sv.profile.cancelled_at)S.profile.cancelled_at=sv.profile.cancelled_at;
   S.calcs=(sv.calcs||[]).map(function(c){
     return {id:c.id,owner_id:c.owner_id,name:c.name||'',cur:c.cur||'EGP',budget:Number(c.budget||0),limit:Number(c.lim||80),
       cats:c.cats||[],catLimits:c.cat_limits||{},members:mem[c.id]||[],exp:exp[c.id]||[],inc:inc[c.id]||[]};
@@ -195,6 +197,7 @@ function loadCloud(){
     if(n>0&&loc>0){
       var added=mergeMissing(sv);
       applySrv(sv);
+      if(S.profile&&S.profile.status==='cancelled'){ try{sb.auth.signOut()}catch(e){}; note(t('cancelledNote')); ready=true; render(); return; }
       importPending = added>0;
       if(added>0) pendingMerge=added;
     } else { applySrv(sv); importPending=false; }
@@ -530,6 +533,7 @@ function cloudCard(){
     (importPending?'<div class="card" style="background:var(--c3);margin-top:10px"><b>'+t('localDataTitle')+'</b><div class="row wrap" style="gap:6px;margin:6px 0">'+summaryHTML()+'</div><button class="btn sm" data-act="uploadlocal">'+t('uploadBtn')+'</button></div>':'')+
     '<div class="row wrap" style="margin-top:10px;gap:8px">'+
       '<button class="btn sec sm" data-act="syncnow">'+t('syncNow')+'</button>'+
+      '<button class="btn sec sm" data-act="cancelme" style="color:var(--bad)">'+t('cancelMine')+'</button>'+
       '<button class="btn sec sm" data-act="exportdata">'+t('exportBtn')+'</button>'+
       '<button class="btn sec sm" data-act="importpick">'+t('importBtn')+'</button>'+
       '<button class="btn danger sm" data-act="signout">'+t('signOut')+'</button></div>'+
@@ -642,6 +646,78 @@ function xlsxBytes(header,rows,sheetName){
   seq.forEach(function(b){out.set(b,p);p+=b.length});
   return out;
 }
+var adminRows=null, cancelArmed=false;
+function adminPanel(){
+  if(!isAdmin) return '';
+  var rows=adminRows, body;
+  if(!rows) body='<div class="mut">'+t('adminBody')+'</div>';
+  else if(!rows.length) body='<div class="mut">'+t('adminEmpty')+'</div>';
+  else body=rows.map(function(u){
+    var st=u.status||'active', canc=st==='cancelled';
+    return '<div class="item"><div class="sp"><b>'+esc(u.name||'—')+'</b>'+
+      '<div class="mut" style="direction:ltr;text-align:start">'+esc(u.email||'')+'</div>'+
+      '<div class="mut">'+esc(u.phone||'—')+(u.age?' · '+u.age:'')+' · '+expWhen(u.created_at)+'</div>'+
+      '<div class="row wrap" style="gap:6px;margin-top:4px"><span class="chip '+(canc?'bad':'ok')+'">'+t(canc?'stCancelled':'stActive')+'</span>'+
+      (canc&&u.cancelled_at?'<span class="mut">'+expWhen(u.cancelled_at)+'</span>':'')+'</div></div>'+
+      '<button class="btn sec sm" data-act="astatus" data-id="'+u.id+'" data-v="'+(canc?'active':'cancelled')+'">'+(canc?t('stRestore'):t('stCancel'))+'</button></div>';
+  }).join('');
+  return '<div class="card"><div class="row"><h2 class="sp" style="margin:0">'+t('adminPanel')+'</h2>'+
+    '<button class="btn sec sm" data-act="aload">'+(rows?t('adminRefresh'):t('adminShow'))+'</button></div>'+
+    (rows?'<div class="mut">'+t('adminCount').replace('{n}',rows.length)+'</div>':'')+body+'</div>';
+}
+
+/* ---------- web push ---------- */
+var VAPID_PUBLIC='BHdnrxZ0A_3DmLcY60zXpNbr1P2V0DwO1rTqVemRfV3nEU5S4HtiMIil1kzaZssMFReVY0x5A0ovC5HxNfhYr1w';
+function b64uToU8(s){
+  var t=String(s).replace(/-/g,'+').replace(/_/g,'/');
+  while(t.length%4)t+='=';
+  var bin=atob(t), out=new Uint8Array(bin.length);
+  for(var i=0;i<bin.length;i++)out[i]=bin.charCodeAt(i);
+  return out;
+}
+function pushSupported(){ return ('serviceWorker' in navigator) && ('PushManager' in window) && ('Notification' in window) }
+function pushSubscribe(){
+  if(!ON||!sess) return Promise.resolve({ok:false,reason:'signed-out'});
+  if(!pushSupported()) return Promise.resolve({ok:false,reason:'unsupported'});
+  return Notification.requestPermission().then(function(perm){
+    if(perm!=='granted') return {ok:false,reason:perm};
+    return navigator.serviceWorker.ready.then(function(reg){
+      return reg.pushManager.getSubscription().then(function(ex){
+        return ex || reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64uToU8(VAPID_PUBLIC)});
+      });
+    }).then(function(sub){
+      var j=sub.toJSON();
+      return sb.from('push_subscriptions').upsert({
+        endpoint:j.endpoint, user_id:me, p256dh:j.keys.p256dh, auth:j.keys.auth,
+        ua:(navigator.userAgent||'').slice(0,300)
+      },{onConflict:'endpoint'}).then(function(r){
+        if(r.error) throw r.error;
+        return {ok:true,endpoint:j.endpoint};
+      });
+    });
+  }).catch(function(e){ return {ok:false,reason:String((e&&e.message)||e)} });
+}
+function pushUnsubscribe(){
+  if(!pushSupported()) return Promise.resolve({ok:false});
+  return navigator.serviceWorker.ready.then(function(reg){
+    return reg.pushManager.getSubscription();
+  }).then(function(sub){
+    if(!sub) return {ok:true};
+    var ep=sub.endpoint;
+    return sb.from('push_subscriptions').delete().eq('endpoint',ep).then(function(){ return sub.unsubscribe() })
+      .then(function(){ return {ok:true} });
+  }).catch(function(){ return {ok:false} });
+}
+
+/* ---------- account ---------- */
+function cancelAccount(){
+  if(!ON||!sess) return Promise.resolve({ok:false});
+  return sb.rpc('cancel_my_account').then(function(r){
+    if(r.error) return {ok:false,reason:r.error.message};
+    return sb.auth.signOut().then(function(){ return {ok:true} });
+  }).catch(function(e){ return {ok:false,reason:String((e&&e.message)||e)} });
+}
+
 function exportPanel(){
   if(!isAdmin) return '';
   return '<div class="card"><h2>'+t('expTitle')+'</h2><div class="mut">'+t('expBody')+'</div>'+
@@ -704,7 +780,7 @@ save=function(){ _save(); if(ON&&sess&&!importPending){ clearTimeout(syncTimer);
 var _vSettings=vSettings;
 vSettings=function(){
   var html=_vSettings();
-  var card=cloudCard()+exportPanel();
+  var card=cloudCard()+(cancelArmed?'<div class="card" style="border:2px solid var(--bad)"><b>'+t('cancelConfirm')+'</b><div class="mut">'+t('cancelMineSub')+'</div><div class="row wrap" style="gap:8px;margin-top:10px"><button class="btn sm" style="background:var(--bad)" data-act="cancelme2">'+t('cancelYes')+'</button><button class="btn sec sm" data-act="cancelno">'+t('cancelNo')+'</button></div></div>':'')+exportPanel()+adminPanel();
   var i=html.indexOf('<div class="card"><h2>'+t('mode')+'</h2>');
   if(i<0) return html+card;
   return html.slice(0,i)+card+html.slice(i);
@@ -712,6 +788,19 @@ vSettings=function(){
 tplList=tplList2;
 
 Object.assign(A,{
+  aload:function(){ adminRows=null; render(); sb.rpc('admin_list_users').then(function(r){ adminRows=r.error?[]:(r.data||[]); render() }).catch(function(){ adminRows=[]; render() }) },
+  astatus:function(d){ if(!sb) return; sb.rpc('admin_set_status',{target:d.id,new_status:d.v}).then(function(r){
+      if(r.error){ note(r.error.message); render(); return }
+      return sb.rpc('admin_list_users').then(function(r2){ adminRows=r2.data||[]; render() });
+    }) },
+  cancelme:function(){ cancelArmed=true; render() },
+  cancelno:function(){ cancelArmed=false; render() },
+  cancelme2:function(){ cancelArmed=false;
+    if(!window.masarCloud) return;
+    window.masarCloud.cancelAccount().then(function(r){
+      note(r&&r.ok?t('cancelledNote'):t('cancelFail')); render();
+    });
+  },
   authtoggle:function(){ authMode=(authMode==='signup'?'login':'signup'); note(''); render(); },
   authgoogle:function(){ if(!sb){ note(t('authErr')); render(); return }
     var back=location.origin+location.pathname;
@@ -752,7 +841,8 @@ document.addEventListener('focus',function(){ if(ON&&sess&&!importPending&&Date.
 document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible'&&ON&&sess&&!importPending&&Date.now()-lastSync>60000) syncNow(); });
 
 window.calcRoleOf=calcRoleOf;
-window.masarCloud={cloudCard:cloudCard,personaChips:personaChips,personaEditors:personaEditors,sync:syncNow};
+window.masarCloud={cloudCard:cloudCard,personaChips:personaChips,personaEditors:personaEditors,sync:syncNow,adminPanel:adminPanel,push:{supported:pushSupported,subscribe:pushSubscribe,unsubscribe:pushUnsubscribe},cancelAccount:cancelAccount,isAdmin:function(){return isAdmin},email:function(){return myEmail}};
+window.MASAR_ME=function(){return {email:myEmail,admin:isAdmin}};
 window.gateAuth=function(){ return false };
 S.roles=S.roles||[];
 boot();
