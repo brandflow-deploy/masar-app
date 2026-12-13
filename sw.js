@@ -1,5 +1,5 @@
 /* Masar service worker: app shell offline + self update */
-var V = 'masar-v1';
+var V = 'masar-v2';
 var SHELL = [
   './',
   './index.html',
@@ -79,6 +79,19 @@ self.addEventListener('fetch', function (e) {
         }
         return res;
       });
+    })
+  );
+});
+
+/* task reminders: tap the notification to open the app */
+self.addEventListener('notificationclick', function (e) {
+  e.notification.close();
+  e.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (list) {
+      for (var i = 0; i < list.length; i++) {
+        if ('focus' in list[i]) return list[i].focus();
+      }
+      if (self.clients.openWindow) return self.clients.openWindow('./');
     })
   );
 });

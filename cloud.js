@@ -81,7 +81,7 @@ function calcRoleOf(c){
 function rowsFromState(){
   var R={tasks:[],ideas:[],goals:[],phases:[],calcs:[],members:[],expenses:[],incomes:[],roles:[],profile:[]};
   if(!me) return R;
-  (S.tasks||[]).forEach(function(x){R.tasks.push({id:x.id,user_id:me,title:x.title||'',pr:x.pr||'medium',due:x.due||null,rep:x.rep||'none',done:!!x.done})});
+  (S.tasks||[]).forEach(function(x){R.tasks.push({id:x.id,user_id:me,title:x.title||'',pr:x.pr||'medium',due:x.due||null,time:x.time||null,rep:x.rep||'none',done:!!x.done})});
   (S.ideas||[]).forEach(function(x){R.ideas.push({id:x.id,user_id:me,text:x.text||'',conv:!!x.conv})});
   (S.goals||[]).forEach(function(g){
     R.goals.push({id:g.id,user_id:me,title:g.title||'',start_date:g.start||null,end_date:g.end||null});
@@ -95,7 +95,7 @@ function rowsFromState(){
       (c.members||[]).forEach(function(m){R.members.push({calc_id:c.id,email:(m.email||'').toLowerCase(),role:m.role||'viewer'})});
     }
     if(role==='owner'||role==='editor'){
-      (c.exp||[]).forEach(function(e){R.expenses.push({id:e.id,calc_id:c.id,owner_id:me,item:e.item||'',amt:Number(e.amt||0),from_place:e.from||'',note:e.note||'',cat:catName(c,e),date:e.date||null})});
+      (c.exp||[]).forEach(function(e){R.expenses.push({id:e.id,calc_id:c.id,owner_id:me,item:e.item||'',amt:Number(e.amt||0),from_place:e.from||'',note:e.note||'',cat:catName(c,e),date:e.date||null,sup:e.sup||null,link_page:e.linkPage||null,link_product:e.linkProd||null})});
       (c.inc||[]).forEach(function(e){R.incomes.push({id:e.id,calc_id:c.id,owner_id:me,item:e.item||'',amt:Number(e.amt||0),src:e.src||'',date:e.date||null})});
     }
   });
@@ -109,9 +109,21 @@ function idsOf(R){
 }
 
 /* ---------- server io */
+var stripCols={};
 function up(table,rows,conflict){
   if(!rows||!rows.length) return Promise.resolve();
-  return sb.from(table).upsert(rows,{onConflict:conflict||'id'}).then(function(r){ if(r.error) throw r.error; });
+  return sb.from(table).upsert(rows,{onConflict:conflict||'id'}).then(function(r){
+    if(!r.error) return;
+    var msg=(r.error.message||'')+' '+(r.error.details||'')+' '+(r.error.code||'');
+    if(!stripCols[table]&&/column|does not exist|schema|PGRST204|42703/i.test(msg)){
+      stripCols[table]=true;
+      console.warn('sync: '+table+' is missing new columns, retrying without them. Run sql/2026-12-13-features.sql');
+      var keep=['sup','link_page','link_product','time'];
+      var rows2=rows.map(function(o){var c={};for(var k in o){if(keep.indexOf(k)<0)c[k]=o[k]}return c});
+      return sb.from(table).upsert(rows2,{onConflict:conflict||'id'}).then(function(r2){ if(r2.error) throw r2.error; });
+    }
+    throw r.error;
+  });
 }
 function delIds(table,ids){
   if(!ids||!ids.length) return Promise.resolve();
@@ -130,7 +142,7 @@ function srvCount(sv){
   return (sv.tasks.length+sv.ideas.length+sv.goals.length+sv.calcs.length+sv.roles.length+sv.phases.length+sv.expenses.length+sv.incomes.length+(sv.profile?1:0));
 }
 function applySrv(sv){
-  S.tasks=(sv.tasks||[]).map(function(r){return {id:r.id,title:r.title||'',pr:r.pr||'medium',due:r.due||'',rep:r.rep||'none',done:!!r.done}});
+  S.tasks=(sv.tasks||[]).map(function(r){return {id:r.id,title:r.title||'',pr:r.pr||'medium',due:r.due||'',time:r.time||'',rep:r.rep||'none',done:!!r.done}});
   S.ideas=(sv.ideas||[]).map(function(r){return {id:r.id,text:r.text||'',conv:!!r.conv}});
   var byGoal={};(sv.phases||[]).forEach(function(p){ (byGoal[p.goal_id]=byGoal[p.goal_id]||[]).push(p) });
   S.goals=(sv.goals||[]).map(function(g){
@@ -140,7 +152,7 @@ function applySrv(sv){
   S.roles=(sv.roles||[]).map(function(r){return {id:r.id,name:r.name||'',tasks:r.tasks||[]}});
   var mem={},exp={},inc={};
   (sv.members||[]).forEach(function(m){ (mem[m.calc_id]=mem[m.calc_id]||[]).push({email:m.email,role:m.role}) });
-  (sv.expenses||[]).forEach(function(e){ (exp[e.calc_id]=exp[e.calc_id]||[]).push({id:e.id,item:e.item||'',amt:Number(e.amt||0),from:e.from_place||'',note:e.note||'',cat:e.cat||'',date:e.date||''}) });
+  (sv.expenses||[]).forEach(function(e){ (exp[e.calc_id]=exp[e.calc_id]||[]).push({id:e.id,item:e.item||'',amt:Number(e.amt||0),from:e.from_place||'',note:e.note||'',cat:e.cat||'',date:e.date||'',sup:e.sup||'',linkPage:e.link_page||'',linkProd:e.link_product||''}) });
   (sv.incomes||[]).forEach(function(e){ (inc[e.calc_id]=inc[e.calc_id]||[]).push({id:e.id,item:e.item||'',amt:Number(e.amt||0),src:e.src||'',date:e.date||''}) });
   S.calcs=(sv.calcs||[]).map(function(c){
     return {id:c.id,owner_id:c.owner_id,name:c.name||'',cur:c.cur||'EGP',budget:Number(c.budget||0),limit:Number(c.lim||80),
@@ -157,7 +169,7 @@ function mergeMissing(sv){
   // add rows that exist locally but not on the server (never overwrite either side)
   var added=0;
   function have(arr,id){return arr.some(function(x){return x.id===id})}
-  (S.tasks||[]).forEach(function(x){if(!have(sv.tasks,x.id)){sv.tasks.push({id:x.id,user_id:me,title:x.title,pr:x.pr,due:x.due||null,rep:x.rep,done:!!x.done});added++}});
+  (S.tasks||[]).forEach(function(x){if(!have(sv.tasks,x.id)){sv.tasks.push({id:x.id,user_id:me,title:x.title,pr:x.pr,due:x.due||null,time:x.time||null,rep:x.rep,done:!!x.done});added++}});
   (S.ideas||[]).forEach(function(x){if(!have(sv.ideas,x.id)){sv.ideas.push({id:x.id,user_id:me,text:x.text,conv:!!x.conv});added++}});
   (S.goals||[]).forEach(function(g){
     if(!have(sv.goals,g.id)){sv.goals.push({id:g.id,user_id:me,title:g.title,start_date:g.start||null,end_date:g.end||null});added++}
@@ -168,7 +180,7 @@ function mergeMissing(sv){
     if(!have(sv.calcs,c.id)&&(!c.owner_id||c.owner_id===me)){
       sv.calcs.push({id:c.id,owner_id:me,name:c.name,cur:c.cur,budget:c.budget,lim:c.limit,cats:c.cats||[],cat_limits:c.catLimits||{}});
       (c.members||[]).forEach(function(m){sv.members.push({calc_id:c.id,email:(m.email||'').toLowerCase(),role:m.role||'viewer'})});
-      (c.exp||[]).forEach(function(e){sv.expenses.push({id:e.id,calc_id:c.id,owner_id:me,item:e.item,amt:e.amt,from_place:e.from||'',note:e.note||'',cat:catName(c,e),date:e.date||null})});
+      (c.exp||[]).forEach(function(e){sv.expenses.push({id:e.id,calc_id:c.id,owner_id:me,item:e.item,amt:e.amt,from_place:e.from||'',note:e.note||'',cat:catName(c,e),date:e.date||null,sup:e.sup||null,link_page:e.linkPage||null,link_product:e.linkProd||null})});
       (c.inc||[]).forEach(function(e){sv.incomes.push({id:e.id,calc_id:c.id,owner_id:me,item:e.item,amt:e.amt,src:e.src||'',date:e.date||null})});
       added++;
     }
