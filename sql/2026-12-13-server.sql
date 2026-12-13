@@ -39,6 +39,8 @@ create table if not exists public.push_log (
 alter table public.push_log enable row level security;
 
 -- ---------- 3) account actions ----------
+-- the admin identity is the immutable auth uid, never the email
+-- (app_admins carries the row; fill its user_id once, see the bottom of this file)
 -- the user cancels their own account: the row stays, it is only marked
 create or replace function public.cancel_my_account()
 returns text
@@ -73,7 +75,7 @@ as $$
          p.cancelled_at
     from public.profiles p
     left join auth.users u on u.id = p.id
-   where (auth.jwt() ->> 'email') = 'belvoura@gmail.com'
+   where exists (select 1 from public.app_admins a where a.user_id = auth.uid())
    order by u.created_at desc nulls last;
 $$;
 
@@ -85,7 +87,7 @@ security definer
 set search_path = public
 as $$
 begin
-  if coalesce(auth.jwt() ->> 'email', '') <> 'belvoura@gmail.com' then
+  if not exists (select 1 from public.app_admins a where a.user_id = auth.uid()) then
     raise exception 'not allowed';
   end if;
   if new_status not in ('active', 'cancelled') then
@@ -112,8 +114,20 @@ stable
 security definer
 set search_path = public, auth
 as $$
-  select coalesce(auth.jwt() ->> 'email', '') = 'belvoura@gmail.com'
-      or exists (select 1 from public.app_admins a where a.user_id = auth.uid());
+  select exists (select 1 from public.app_admins a where a.user_id = auth.uid());
 $$;
 revoke all on function public.masar_is_admin() from anon;
+grant execute on function public.masar_is_admin() to authenticated;
+
+-- link the admin row to the real account (one time; nothing is deleted)
+-- update public.app_admins
+--    set user_id = (select id from auth.users where lower(email) = 'belvoura@gmail.com')
+--  where lower(email) = 'belvoura@gmail.com' and user_id is null;
+
+-- only signed-in users may execute the admin helpers
+revoke all on function public.admin_list_users() from public, anon;
+revoke all on function public.admin_set_status(uuid, text) from public, anon;
+revoke all on function public.masar_is_admin() from public, anon;
+grant execute on function public.admin_list_users() to authenticated;
+grant execute on function public.admin_set_status(uuid, text) to authenticated;
 grant execute on function public.masar_is_admin() to authenticated;
