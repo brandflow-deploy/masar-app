@@ -646,10 +646,10 @@ function xlsxBytes(header,rows,sheetName){
   seq.forEach(function(b){out.set(b,p);p+=b.length});
   return out;
 }
-var adminRows=null, cancelArmed=false;
+var adminRows=null, adminBusy=false, adminKick=false, cancelArmed=false;
 function adminPanel(){
   if(!isAdmin) return '';
-  if(adminRows===null){ setTimeout(function(){ try{A.aload()}catch(e){} }, 30); }
+  if(adminRows===null&&!adminKick){ adminKick=true; setTimeout(function(){ try{A.aload()}catch(e){} }, 30); }
   var rows=adminRows, body;
   if(!rows) body='<div class="mut">'+t('adminBody')+'</div>';
   else if(!rows.length) body='<div class="mut">'+t('adminEmpty')+'</div>';
@@ -789,7 +789,7 @@ vSettings=function(){
 tplList=tplList2;
 
 Object.assign(A,{
-  aload:function(){ adminRows=null; render(); sb.rpc('admin_list_users').then(function(r){ adminRows=r.error?[]:(r.data||[]); render() }).catch(function(){ adminRows=[]; render() }) },
+  aload:function(){ if(adminBusy) return; adminBusy=true; adminKick=true; sb.rpc('admin_list_users').then(function(r){ adminRows=r.error?[]:(r.data||[]); adminBusy=false; render() }).catch(function(){ adminRows=[]; adminBusy=false; render() }) },
   astatus:function(d){ if(!sb) return; sb.rpc('admin_set_status',{target:d.id,new_status:d.v}).then(function(r){
       if(r.error){ note(r.error.message); render(); return }
       return sb.rpc('admin_list_users').then(function(r2){ adminRows=r2.data||[]; render() });
