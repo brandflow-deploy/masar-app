@@ -37,7 +37,7 @@ h1{font-size:26px}h2{font-size:18px;margin-bottom:10px}
 .btn{background:linear-gradient(135deg,var(--g1),var(--g2));color:var(--ht);padding:10px 18px;border-radius:20px;font-weight:700;box-shadow:0 6px 14px color-mix(in srgb,var(--c1) 25%,transparent)}
 .iconb{width:40px;height:40px;border-radius:14px;background:var(--c4);display:grid;place-items:center;color:var(--c1)}.iconb svg,.seg svg{width:20px;height:20px}
 .seg{display:flex;gap:8px}.seg button{display:flex;align-items:center;gap:8px;padding:10px 18px;border-radius:18px;background:var(--c4);font-weight:700}.seg button.on{background:var(--c1);color:var(--c5)}
-.btn.sec{background:var(--c4);color:var(--c1);box-shadow:none}.btn.sm{padding:6px 12px;font-size:13px}.btn.danger{background:var(--bad)}
+.btn.sec{background:var(--c4);color:var(--c1);box-shadow:none}.btn.sm{padding:6px 12px;font-size:13px}a.btn{display:inline-block;text-decoration:none;cursor:pointer}a.linkb{text-decoration:none;cursor:pointer}.btn.danger{background:var(--bad)}
 .dark .btn{background:var(--c4);color:var(--c1)}
 .grid{display:grid;gap:12px}.g4{grid-template-columns:repeat(4,1fr)}.g2{grid-template-columns:1fr 1fr}
 .stat{border-radius:20px;padding:14px;box-shadow:var(--sh)}.stat b{font-size:28px;display:block}
@@ -362,7 +362,7 @@ const by=cats.map(n=>({n:n,v:c.exp.filter(e=>catName(c,e)===n).reduce((a,e)=>a+N
 const incT=sumIn(c.inc,''),expT=sumIn(c.exp,''),prT=incT-expT;
 const alert=pc>100?`<span class="chip bad">${t('limitOver')}</span>`:pc>=c.limit?`<span class="chip" style="background:var(--warn);color:#fff">${t('limitWarn')}</span>`:'';
 const incRow=(e,c,ed)=>{const cu=String(e.cust||'').trim(),lp=String(e.linkPage||'').trim(),ld=String(e.linkProd||'').trim();
-return `<div class="item"><div class="sp"><b>${esc(e.item)}</b><div class="mut">${t('src')}: ${esc(e.src||'-')} · ${fdate(e.date)}</div><div class="row wrap" style="gap:4px;margin-top:4px">${cu?`<span class="chip l" data-act="custfilter" data-s="${esc(cu)}">${esc(cu)}</span>`:''}${lp?`<button class="linkb" data-act="eopen" data-u="${esc(lp)}">${t('linkPageC')} ${ARW}</button>`:''}${ld?`<button class="linkb" data-act="eopen" data-u="${esc(ld)}">${t('linkProdC')} ${ARW}</button>`:''}</div></div><b>${num(e.amt)}</b><button class="btn sec sm" data-act="iinfo" data-c="${c.id}" data-id="${e.id}" aria-label="${t('details')}">⋯</button>${ed?`<button class="btn sec sm" data-act="incedit" data-c="${c.id}" data-id="${e.id}" aria-label="${t('edit')}">✎</button><button class="btn sec sm" data-act="incdel" data-c="${c.id}" data-id="${e.id}" aria-label="${t('del')}">✕</button>`:''}</div>`};
+return `<div class="item"><div class="sp"><b>${esc(e.item)}</b><div class="mut">${t('src')}: ${esc(e.src||'-')} · ${fdate(e.date)}</div><div class="row wrap" style="gap:4px;margin-top:4px">${cu?`<span class="chip l" data-act="custfilter" data-s="${esc(cu)}">${esc(cu)}</span>`:''}${lp?`<a class="linkb" href="${esc(bizUrl(lp))}" target="_blank" rel="noopener noreferrer">${t('linkPageC')} ${ARW}</a>`:''}${ld?`<a class="linkb" href="${esc(bizUrl(ld))}" target="_blank" rel="noopener noreferrer">${t('linkProdC')} ${ARW}</a>`:''}</div></div><b>${num(e.amt)}</b><button class="btn sec sm" data-act="iinfo" data-c="${c.id}" data-id="${e.id}" aria-label="${t('details')}">⋯</button>${ed?`<button class="btn sec sm" data-act="incedit" data-c="${c.id}" data-id="${e.id}" aria-label="${t('edit')}">✎</button><button class="btn sec sm" data-act="incdel" data-c="${c.id}" data-id="${e.id}" aria-label="${t('del')}">✕</button>`:''}</div>`};
 return `<div class="row"><button class="btn sec sm" data-go="calcs">← ${t('back')}</button><div class="sp"></div>${ed?`<button class="btn sec sm" data-act="rep" data-id="${c.id}">${t('report')}</button>`:''}${isOwner?`<button class="btn sec sm" data-act="cdel" data-id="${c.id}">${t('del')}</button>`:''}</div>
 <div class="row wrap" style="margin:12px 0"><h1 class="sp">${esc(c.name)}</h1>${isOwner?`<span class="mut">${t('viewAs')}</span><select style="width:auto" data-as="1"><option value="owner" ${(route.as||'owner')==='owner'?'selected':''}>${t('owner')}</option>${c.members.map(m=>`<option value="${m.role}:${esc(m.email)}" ${route.as===m.role&&route.asE===m.email?'selected':''}>${esc(m.email)} (${t(m.role)})</option>`).join('')}</select>`:''}</div><div class="split"><div class="split-main">
 ${ed?'':`<div class="card" style="background:var(--c3)">${t('readOnly')}</div>`}
@@ -468,6 +468,7 @@ function loadBiz(cb){
   setTimeout(function(){loadBiz(cb)},120);   // cloud layer loads after this script
  } else { BIZERR=1; done({items:[],updated:''}) }
 }
+function bizUrl(u){u=String(u||'').trim();if(!u)return '';return /^https?:\/\//i.test(u)?u:'https://'+u.replace(/^\/+/,'')}
 function bizFieldName(k){return k==='marketing'?t('bizMarketing'):k==='startup'?t('bizStartup'):k==='dev'?t('bizDev'):k==='materials'?t('bizMaterials'):String(k||'')}
 function bizFeeChip(x){
  const f=x.fee||'unknown';
@@ -496,8 +497,8 @@ function bizCard(x){
   (x.note?'<div class="mut" style="font-size:12px;margin-top:4px">'+esc(x.note)+'</div>':'')+
   '<div class="mut" style="font-size:11px;margin-top:6px">'+t('bizSource')+': '+esc(x.source_name||'')+'</div>'+
   '<div class="row wrap" style="gap:8px;margin-top:10px">'+
-   (x.url?'<button class="btn sec sm" data-act="eopen" data-u="'+esc(x.url)+'">'+t('bizDetails')+'</button>':'')+
-   (x.source_url?'<button class="btn sec sm" data-act="eopen" data-u="'+esc(x.source_url)+'">'+t('bizSource')+'</button>':'')+
+   (x.url?'<a class="btn sec sm" href="'+esc(bizUrl(x.url))+'" target="_blank" rel="noopener noreferrer">'+t('bizDetails')+'</a>':'')+
+   (x.source_url?'<a class="btn sec sm" href="'+esc(bizUrl(x.source_url))+'" target="_blank" rel="noopener noreferrer">'+t('bizSource')+'</a>':'')+
   '</div></div></div></div>';
 }
 function vBiz(){
@@ -730,7 +731,7 @@ function infoHtml(){
  const e=info.e,c=info.c,isInc=info.kind==='inc';
  const who=String(isInc?(e.cust||''):(e.sup||'')).trim();
  const srcName=String(isInc?(e.src||''):(e.from||'')).trim();
- const link=(u,l)=>u?`<div class="item"><div class="sp"><b>${l}</b><div class="mut" style="direction:ltr;text-align:start;word-break:break-all">${esc(u)}</div></div><button class="btn sm" data-act="eopen" data-u="${esc(u)}">${t('open')} ${ARW}</button></div>`:'';
+ const link=(u,l)=>u?`<div class="item"><div class="sp"><b>${l}</b><div class="mut" style="direction:ltr;text-align:start;word-break:break-all">${esc(u)}</div></div><a class="btn sm" href="${esc(bizUrl(u))}" target="_blank" rel="noopener noreferrer">${t('open')} ${ARW}</a></div>`:'';
  return `<div class="info"><div><div class="row"><h2 class="sp" style="margin:0">${esc(e.item)}</h2><button class="btn sec sm" data-act="iclose" aria-label="${t('back')}">✕</button></div>
  <div style="font-size:26px;font-weight:800;margin:8px 0 2px">${num(e.amt)} <span class="mut" style="font-size:13px;font-weight:400">${esc(c.cur||'EGP')}</span></div>
  <div class="mut">${fdate(e.date)}${isInc?'':' · '+esc(catName(c,e)||'—')}</div>
@@ -741,7 +742,7 @@ function infoHtml(){
  <div class="row" style="margin-top:14px"><button class="btn sec" data-act="iclose">${t('back')}</button></div></div></div>`;
 }
 const expRow=(e,c,ed)=>{const sup=String(e.sup||'').trim(),lp=String(e.linkPage||'').trim(),ld=String(e.linkProd||'').trim();
-return `<div class="item"><div class="sp"><b>${esc(e.item)}</b><div class="mut">${t('from')}: ${esc(e.from||'-')} · ${fdate(e.date)}${e.time?' · '+esc(e.time):''}</div>${e.note?`<div class="mut">${esc(e.note)}</div>`:''}<div class="row wrap" style="gap:4px;margin-top:4px"><span class="chip">${esc(catName(c,e)||'—')}</span>${sup?`<span class="chip l" data-act="supfilter" data-s="${esc(sup)}">${esc(sup)}</span>`:''}${lp?`<button class="linkb" data-act="eopen" data-u="${esc(lp)}">${t('linkPage')} ${ARW}</button>`:''}${ld?`<button class="linkb" data-act="eopen" data-u="${esc(ld)}">${t('linkProd')} ${ARW}</button>`:''}</div></div><b>${num(e.amt)}</b><button class="btn sec sm" data-act="einfo" data-c="${c.id}" data-id="${e.id}" aria-label="${t('details')}">⋯</button>${ed?`<button class="btn sec sm" data-act="eedit" data-c="${c.id}" data-id="${e.id}" aria-label="${t('edit')}">✎</button><button class="btn sec sm" data-act="edel" data-c="${c.id}" data-id="${e.id}" aria-label="${t('del')}">✕</button>`:''}</div>`};
+return `<div class="item"><div class="sp"><b>${esc(e.item)}</b><div class="mut">${t('from')}: ${esc(e.from||'-')} · ${fdate(e.date)}${e.time?' · '+esc(e.time):''}</div>${e.note?`<div class="mut">${esc(e.note)}</div>`:''}<div class="row wrap" style="gap:4px;margin-top:4px"><span class="chip">${esc(catName(c,e)||'—')}</span>${sup?`<span class="chip l" data-act="supfilter" data-s="${esc(sup)}">${esc(sup)}</span>`:''}${lp?`<a class="linkb" href="${esc(bizUrl(lp))}" target="_blank" rel="noopener noreferrer">${t('linkPage')} ${ARW}</a>`:''}${ld?`<a class="linkb" href="${esc(bizUrl(ld))}" target="_blank" rel="noopener noreferrer">${t('linkProd')} ${ARW}</a>`:''}</div></div><b>${num(e.amt)}</b><button class="btn sec sm" data-act="einfo" data-c="${c.id}" data-id="${e.id}" aria-label="${t('details')}">⋯</button>${ed?`<button class="btn sec sm" data-act="eedit" data-c="${c.id}" data-id="${e.id}" aria-label="${t('edit')}">✎</button><button class="btn sec sm" data-act="edel" data-c="${c.id}" data-id="${e.id}" aria-label="${t('del')}">✕</button>`:''}</div>`};
 
 /* ---------- notifications + character sounds (2026-12) ---------- */
 function notifPerm(){try{return (typeof Notification!=='undefined')?Notification.permission:'unsupported'}catch(e){return 'unsupported'}}
@@ -996,7 +997,7 @@ sugother(){route={p:'templates'}},
 supfilter(d){route.sup=d.s||'';render()},
 supclear(){delete route.sup;render()},
 custfilter(d){route.cust=d.s||'';render()},custclear(){delete route.cust;render()},
-eopen(d){const u=String(d.u||'').trim();if(!u)return;window.open(/^https?:\/\//i.test(u)?u:'https://'+u.replace(/^\/+/,''),'_blank','noopener')},
+eopen(d){const u=bizUrl(d.u);if(!u)return;const a=document.createElement('a');a.href=u;a.target='_blank';a.rel='noopener noreferrer';document.body.appendChild(a);a.click();a.remove()},
 einfo(d){const c=S.calcs.find(x=>x.id===d.c);const e=c&&c.exp.find(y=>y.id===d.id);if(e){info={c:c,e:e,kind:'exp'};render()}},iinfo(d){const c=S.calcs.find(x=>x.id===d.c);const e=c&&c.inc.find(y=>y.id===d.id);if(e){info={c:c,e:e,kind:'inc'};render()}},
 iclose(){info=null;render()},
 charreplay(){S.charIntro=true;introDone=false;moodOv=null}};

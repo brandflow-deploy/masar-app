@@ -48,7 +48,7 @@ on conflict (id) do update set
   source_name=excluded.source_name, source_url=excluded.source_url, note=excluded.note,
   active=true, updated_at=now();
 
--- daily tick: close events that already ended (no row is deleted, active just goes false)
+-- monthly tick: close events that already ended (no row is deleted, active just goes false)
 create or replace function public.biz_events_tick()
 returns jsonb
 language plpgsql
@@ -66,4 +66,5 @@ end $$;
 revoke all on function public.biz_events_tick() from public, anon, authenticated;
 
 select cron.unschedule('masar-biz-events-daily') where exists (select 1 from cron.job where jobname='masar-biz-events-daily');
-select cron.schedule('masar-biz-events-daily','20 4 * * *','select public.biz_events_tick()');
+select cron.unschedule('masar-biz-events-monthly') where exists (select 1 from cron.job where jobname='masar-biz-events-monthly');
+select cron.schedule('masar-biz-events-monthly','25 4 1 * *','select public.biz_events_tick()');
