@@ -3,7 +3,7 @@ var V = 'masar-v12';
 var SHELL = [
   './',
   './index.html',
-  './cloud.js',
+  './cloud-app.js',
   './pwa.js',
   './manifest.webmanifest',
   './icons/icon-192.png',
