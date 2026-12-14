@@ -1,5 +1,5 @@
 /* Masar service worker: app shell offline + self update */
-var V = 'masar-v8';
+var V = 'masar-v11';
 var SHELL = [
   './',
   './index.html',
