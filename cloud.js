@@ -879,6 +879,10 @@ function sharesForMe(){
  if(!sb||!me) return Promise.resolve([]);
  return sb.rpc('shares_for_me').then(function(r){ return r.data||[] });
 }
+function revokeShare(token){
+ if(!sb||!me) return Promise.reject(new Error('no session'));
+ return sb.from('task_shares').update({revoked:true}).eq('token',token).eq('owner_id',me).then(function(r){ if(r.error) throw r.error; return true });
+}
 function shareToggle(token,stepId,done){
  if(!sb||!me) return Promise.reject(new Error('no session'));
  return sb.rpc('share_step_toggle',{p_token:token,p_step:stepId,p_done:!!done}).then(function(r){ if(r.error) throw r.error; return r.data });
@@ -901,7 +905,7 @@ function delStep(id){
  return sb.from('task_steps').delete().eq('id',id).then(function(r){ if(r.error) throw r.error; return true });
 }
 
-window.masarCloud={cloudCard:cloudCard,personaChips:personaChips,personaEditors:personaEditors,sync:syncNow,adminPanel:adminPanel,push:{supported:pushSupported,subscribe:pushSubscribe,unsubscribe:pushUnsubscribe},cancelAccount:cancelAccount,isAdmin:function(){return isAdmin},email:function(){return myEmail},eventsFeed:eventsFeed,shares:{list:myShares,create:shareTask,revoke:unshare,steps:stepsFor,addStep:addStep,setStep:setStep,delStep:delStep,forMe:sharesForMe,toggle:shareToggle}};
+window.masarCloud={cloudCard:cloudCard,personaChips:personaChips,personaEditors:personaEditors,sync:syncNow,adminPanel:adminPanel,push:{supported:pushSupported,subscribe:pushSubscribe,unsubscribe:pushUnsubscribe},cancelAccount:cancelAccount,isAdmin:function(){return isAdmin},email:function(){return myEmail},eventsFeed:eventsFeed,shares:{list:myShares,create:shareTask,revoke:revokeShare,steps:stepsFor,addStep:addStep,setStep:setStep,delStep:delStep,forMe:sharesForMe,toggle:shareToggle}};
 window.MASAR_ME=function(){return {email:myEmail,admin:isAdmin}};
 window.gateAuth=function(){ return false };
 S.roles=S.roles||[];

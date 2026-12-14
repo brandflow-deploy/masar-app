@@ -1,5 +1,5 @@
 /* Masar service worker: app shell offline + self update */
-var V = 'masar-v11';
+var V = 'masar-v12';
 var SHELL = [
   './',
   './index.html',
@@ -64,21 +64,16 @@ self.addEventListener('fetch', function (e) {
     return;
   }
 
+  // network first so a fixed script is never served stale after a deploy; cache only as the offline fallback
   e.respondWith(
-    fromCache(req).then(function (hit) {
-      if (hit) {
-        fetch(req).then(function (res) {
-          if (res && res.ok) caches.open(V).then(function (c) { c.put(req, res.clone()); });
-        }).catch(function () {});
-        return hit;
+    fetch(req).then(function (res) {
+      if (res && res.ok) {
+        var copy = res.clone();
+        caches.open(V).then(function (c) { c.put(req, copy); });
       }
-      return fetch(req).then(function (res) {
-        if (res && res.ok) {
-          var copy = res.clone();
-          caches.open(V).then(function (c) { c.put(req, copy); });
-        }
-        return res;
-      });
+      return res;
+    }).catch(function () {
+      return fromCache(req).then(function (hit) { return hit || Response.error(); });
     })
   );
 });
