@@ -6,6 +6,17 @@ var SBURL='https://lktgqjjoduxybvjpfvwg.supabase.co';
 var SBKEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxrdGdxampvZHV4eWJ2anBmdndnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5MDgzNjAsImV4cCI6MjExMjQ4NDM2MH0.3nX5tIQZzPwVxKj_vKCQqaLptPg5A-omVuVY02pR_Mc';
 var DEMO=/[?&]demo=1/.test(location.search)&&/^(localhost|127\.0\.0\.1|file)$/.test(location.hostname);
 var ON=!DEMO && typeof window.supabase!=='undefined' && !!SBURL;
+/* ---------- public share page (?s=token): no sign-in, reads one shared task */
+var SHARE_TOKEN=(location.search.match(/[?&]s=([A-Za-z0-9_-]+)/)||[])[1]||'';
+function shareRpc(tok){
+ return fetch(SBURL+'/rest/v1/rpc/shared_task',{method:'POST',
+  headers:{'apikey':SBKEY,'Authorization':'Bearer '+SBKEY,'Content-Type':'application/json'},
+  body:JSON.stringify({p_token:tok})}).then(function(r){return r.json()});
+}
+if(SHARE_TOKEN){
+ window.masarCloud={sharedTask:shareRpc,shareToken:SHARE_TOKEN};
+ return;
+}
 
 /* ---------- text */
 var I={
@@ -842,7 +853,50 @@ document.addEventListener('focus',function(){ if(ON&&sess&&!importPending&&Date.
 document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible'&&ON&&sess&&!importPending&&Date.now()-lastSync>60000) syncNow(); });
 
 window.calcRoleOf=calcRoleOf;
-window.masarCloud={cloudCard:cloudCard,personaChips:personaChips,personaEditors:personaEditors,sync:syncNow,adminPanel:adminPanel,push:{supported:pushSupported,subscribe:pushSubscribe,unsubscribe:pushUnsubscribe},cancelAccount:cancelAccount,isAdmin:function(){return isAdmin},email:function(){return myEmail}};
+
+/* ---------- shared tasks */
+function eventsFeed(){
+ return fetch(SBURL+'/rest/v1/events_feed?id=eq.1&select=updated,items',
+  {headers:{'apikey':SBKEY,'Authorization':'Bearer '+SBKEY}})
+  .then(function(r){return r.json()}).then(function(a){
+   if(!a||!a[0]||!a[0].items||!a[0].items.length) return null;
+   return {updated:a[0].updated,items:a[0].items,count:a[0].items.length};
+  });
+}
+function myShares(){
+ if(!sb||!me) return Promise.resolve([]);
+ return sb.from('task_shares').select('*').eq('owner_id',me).eq('revoked',false).order('created_at',{ascending:false})
+  .then(function(r){ return r.data||[] });
+}
+function shareTask(taskId,email,role){
+ if(!sb||!me) return Promise.reject(new Error('no session'));
+ var tok=Math.random().toString(36).slice(2,10)+Math.random().toString(36).slice(2,6);
+ return sb.from('task_shares').insert({token:tok,task_id:String(taskId),owner_id:me,invited_email:(email||'').trim()||null,role:role||'view'})
+  .select().then(function(r){ if(r.error) throw r.error; return (r.data&&r.data[0])||{token:tok} });
+}
+function unshare(token){
+ if(!sb||!me) return Promise.reject(new Error('no session'));
+ return sb.from('task_shares').update({revoked:true}).eq('token',token).eq('owner_id',me).then(function(r){ if(r.error) throw r.error; return true });
+}
+function stepsFor(taskId){
+ if(!sb||!me) return Promise.resolve([]);
+ return sb.from('task_steps').select('*').eq('task_id',String(taskId)).order('pos',{ascending:true})
+  .then(function(r){ return r.data||[] });
+}
+function addStep(taskId,text,pos){
+ if(!sb||!me) return Promise.reject(new Error('no session'));
+ return sb.from('task_steps').insert({task_id:String(taskId),text:String(text),pos:Number(pos)||0}).select().then(function(r){ if(r.error) throw r.error; return (r.data&&r.data[0]) });
+}
+function setStep(id,done){
+ if(!sb||!me) return Promise.reject(new Error('no session'));
+ return sb.from('task_steps').update({done:!!done,done_by:me,done_at:done?new Date().toISOString():null}).eq('id',id).then(function(r){ if(r.error) throw r.error; return true });
+}
+function delStep(id){
+ if(!sb||!me) return Promise.reject(new Error('no session'));
+ return sb.from('task_steps').delete().eq('id',id).then(function(r){ if(r.error) throw r.error; return true });
+}
+
+window.masarCloud={cloudCard:cloudCard,personaChips:personaChips,personaEditors:personaEditors,sync:syncNow,adminPanel:adminPanel,push:{supported:pushSupported,subscribe:pushSubscribe,unsubscribe:pushUnsubscribe},cancelAccount:cancelAccount,isAdmin:function(){return isAdmin},email:function(){return myEmail},eventsFeed:eventsFeed,shares:{list:myShares,create:shareTask,revoke:unshare,steps:stepsFor,addStep:addStep,setStep:setStep,delStep:delStep}};
 window.MASAR_ME=function(){return {email:myEmail,admin:isAdmin}};
 window.gateAuth=function(){ return false };
 S.roles=S.roles||[];
