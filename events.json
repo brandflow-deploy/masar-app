@@ -1,0 +1,411 @@
+{
+ "updated": "2026-12-14",
+ "sources": [
+  "Nager.Date (Egypt)",
+  "un.org/en/observances",
+  "Masar curated"
+ ],
+ "count": 50,
+ "items": [
+  {
+   "d": "2026-01-01",
+   "type": "promo",
+   "src": "ours",
+   "ar": "رأس السنة",
+   "en": "New Year",
+   "est": false
+  },
+  {
+   "d": "2026-01-07",
+   "type": "eg",
+   "src": "nager",
+   "ar": "عيد الميلاد المجيد",
+   "en": "Christmas Day (Orthodox)",
+   "est": false
+  },
+  {
+   "d": "2026-01-24",
+   "type": "world",
+   "src": "un",
+   "ar": "اليوم العالمي للتعليم",
+   "en": "International Day of Education",
+   "est": false
+  },
+  {
+   "d": "2026-01-29",
+   "type": "eg",
+   "src": "nager",
+   "ar": "عيد الثورة 25 يناير",
+   "en": "Revolution Day 2011 / National Police Day",
+   "est": false
+  },
+  {
+   "d": "2026-02-11",
+   "type": "world",
+   "src": "un",
+   "ar": "اليوم العالمي للمرأة والفتاة في العلوم",
+   "en": "International Day of Women and Girls in Science",
+   "est": false
+  },
+  {
+   "d": "2026-02-13",
+   "type": "world",
+   "src": "un",
+   "ar": "اليوم العالمي للإذاعة",
+   "en": "World Radio Day",
+   "est": false
+  },
+  {
+   "d": "2026-02-18",
+   "type": "promo",
+   "src": "ours",
+   "ar": "بداية رمضان",
+   "en": "Ramadan starts",
+   "est": true
+  },
+  {
+   "d": "2026-02-21",
+   "type": "world",
+   "src": "un",
+   "ar": "اليوم العالمي للغة الأم",
+   "en": "International Mother Language Day",
+   "est": false
+  },
+  {
+   "d": "2026-03-03",
+   "type": "world",
+   "src": "un",
+   "ar": "اليوم العالمي للحياة البرية",
+   "en": "World Wildlife Day",
+   "est": false
+  },
+  {
+   "d": "2026-03-20",
+   "type": "world",
+   "src": "un",
+   "ar": "اليوم العالمي للسعادة",
+   "en": "International Day of Happiness",
+   "est": false
+  },
+  {
+   "d": "2026-03-21",
+   "type": "world",
+   "src": "un",
+   "ar": "اليوم العالمي لمتلازمة داون",
+   "en": "World Down Syndrome Day",
+   "est": false
+  },
+  {
+   "d": "2026-03-22",
+   "type": "world",
+   "src": "un",
+   "ar": "اليوم العالمي للمياه",
+   "en": "World Water Day",
+   "est": false
+  },
+  {
+   "d": "2026-04-12",
+   "type": "world",
+   "src": "un",
+   "ar": "اليوم العالمي للرحلات الفضائية",
+   "en": "International Day of Human Space Flight",
+   "est": false
+  },
+  {
+   "d": "2026-04-13",
+   "type": "eg",
+   "src": "nager",
+   "ar": "شم النسيم",
+   "en": "Easter Monday",
+   "est": false
+  },
+  {
+   "d": "2026-04-22",
+   "type": "world",
+   "src": "un",
+   "ar": "يوم الأرض",
+   "en": "International Mother Earth Day",
+   "est": false
+  },
+  {
+   "d": "2026-04-25",
+   "type": "eg",
+   "src": "nager",
+   "ar": "عيد تحرير سيناء",
+   "en": "Sinai Liberation Day",
+   "est": false
+  },
+  {
+   "d": "2026-05-03",
+   "type": "world",
+   "src": "un",
+   "ar": "اليوم العالمي لحرية الصحافة",
+   "en": "World Press Freedom Day",
+   "est": false
+  },
+  {
+   "d": "2026-05-07",
+   "type": "eg",
+   "src": "nager",
+   "ar": "عيد العمال",
+   "en": "Labour Day",
+   "est": false
+  },
+  {
+   "d": "2026-05-27",
+   "type": "eg",
+   "src": "nager",
+   "ar": "عيد الأضحى",
+   "en": "Eid Al-Adha",
+   "est": false
+  },
+  {
+   "d": "2026-06-05",
+   "type": "world",
+   "src": "un",
+   "ar": "اليوم العالمي للبيئة",
+   "en": "World Environment Day",
+   "est": false
+  },
+  {
+   "d": "2026-06-08",
+   "type": "world",
+   "src": "un",
+   "ar": "اليوم العالمي للمحيطات",
+   "en": "World Oceans Day",
+   "est": false
+  },
+  {
+   "d": "2026-06-18",
+   "type": "eg",
+   "src": "nager",
+   "ar": "رأس السنة الهجرية",
+   "en": "Islamic New Year",
+   "est": false
+  },
+  {
+   "d": "2026-06-20",
+   "type": "world",
+   "src": "un",
+   "ar": "اليوم العالمي للاجئين",
+   "en": "World Refugee Day",
+   "est": false
+  },
+  {
+   "d": "2026-07-02",
+   "type": "eg",
+   "src": "nager",
+   "ar": "ثورة 30 يونيو",
+   "en": "June 30 Revolution",
+   "est": false
+  },
+  {
+   "d": "2026-07-15",
+   "type": "promo",
+   "src": "ours",
+   "ar": "أوكازيون نص السنة",
+   "en": "Mid-year sale",
+   "est": false
+  },
+  {
+   "d": "2026-07-23",
+   "type": "eg",
+   "src": "nager",
+   "ar": "عيد ثورة 23 يوليو",
+   "en": "Revolution Day",
+   "est": false
+  },
+  {
+   "d": "2026-08-12",
+   "type": "world",
+   "src": "un",
+   "ar": "اليوم العالمي للشباب",
+   "en": "International Youth Day",
+   "est": false
+  },
+  {
+   "d": "2026-08-26",
+   "type": "eg",
+   "src": "nager",
+   "ar": "المولد النبوي",
+   "en": "Prophet Muhammad's Birthday",
+   "est": false
+  },
+  {
+   "d": "2026-09-01",
+   "type": "promo",
+   "src": "ours",
+   "ar": "العودة للمدارس",
+   "en": "Back to school",
+   "est": false
+  },
+  {
+   "d": "2026-09-21",
+   "type": "world",
+   "src": "un",
+   "ar": "اليوم العالمي للسلام",
+   "en": "International Day of Peace",
+   "est": false
+  },
+  {
+   "d": "2026-10-01",
+   "type": "world",
+   "src": "un",
+   "ar": "اليوم العالمي لكبار السن",
+   "en": "International Day of Older Persons",
+   "est": false
+  },
+  {
+   "d": "2026-10-04",
+   "type": "promo",
+   "src": "ours",
+   "ar": "موسم الأوكازيون الشتوي",
+   "en": "Winter sale season",
+   "est": false
+  },
+  {
+   "d": "2026-10-06",
+   "type": "eg",
+   "src": "nager",
+   "ar": "عيد القوات المسلحة",
+   "en": "Armed Forces Day",
+   "est": false
+  },
+  {
+   "d": "2026-10-11",
+   "type": "world",
+   "src": "un",
+   "ar": "اليوم العالمي للفتاة",
+   "en": "International Day of the Girl Child",
+   "est": false
+  },
+  {
+   "d": "2026-10-24",
+   "type": "world",
+   "src": "un",
+   "ar": "يوم الأمم المتحدة",
+   "en": "United Nations Day",
+   "est": false
+  },
+  {
+   "d": "2026-11-27",
+   "type": "promo",
+   "src": "ours",
+   "ar": "الجمعة البيضاء",
+   "en": "White Friday",
+   "est": false
+  },
+  {
+   "d": "2026-12-01",
+   "type": "world",
+   "src": "un",
+   "ar": "اليوم العالمي للإيدز",
+   "en": "World AIDS Day",
+   "est": false
+  },
+  {
+   "d": "2026-12-03",
+   "type": "world",
+   "src": "un",
+   "ar": "اليوم العالمي للأشخاص ذوي الإعاقة",
+   "en": "International Day of Persons with Disabilities",
+   "est": false
+  },
+  {
+   "d": "2026-12-10",
+   "type": "world",
+   "src": "un",
+   "ar": "اليوم العالمي لحقوق الإنسان",
+   "en": "Human Rights Day",
+   "est": false
+  },
+  {
+   "d": "2026-12-25",
+   "type": "promo",
+   "src": "ours",
+   "ar": "الكريسماس",
+   "en": "Christmas",
+   "est": false
+  },
+  {
+   "d": "2027-01-07",
+   "type": "eg",
+   "src": "nager",
+   "ar": "عيد الميلاد المجيد",
+   "en": "Christmas Day (Orthodox)",
+   "est": false
+  },
+  {
+   "d": "2027-01-25",
+   "type": "eg",
+   "src": "nager",
+   "ar": "عيد الثورة 25 يناير",
+   "en": "Revolution Day 2011 / National Police Day",
+   "est": false
+  },
+  {
+   "d": "2027-04-25",
+   "type": "eg",
+   "src": "nager",
+   "ar": "عيد تحرير سيناء",
+   "en": "Sinai Liberation Day",
+   "est": false
+  },
+  {
+   "d": "2027-05-01",
+   "type": "eg",
+   "src": "nager",
+   "ar": "عيد العمال",
+   "en": "Labour Day",
+   "est": false
+  },
+  {
+   "d": "2027-05-03",
+   "type": "eg",
+   "src": "nager",
+   "ar": "شم النسيم",
+   "en": "Easter Monday",
+   "est": false
+  },
+  {
+   "d": "2027-06-10",
+   "type": "eg",
+   "src": "nager",
+   "ar": "رأس السنة الهجرية",
+   "en": "Islamic New Year",
+   "est": false
+  },
+  {
+   "d": "2027-07-01",
+   "type": "eg",
+   "src": "nager",
+   "ar": "ثورة 30 يونيو",
+   "en": "June 30 Revolution",
+   "est": false
+  },
+  {
+   "d": "2027-07-23",
+   "type": "eg",
+   "src": "nager",
+   "ar": "عيد ثورة 23 يوليو",
+   "en": "Revolution Day",
+   "est": false
+  },
+  {
+   "d": "2027-08-14",
+   "type": "eg",
+   "src": "nager",
+   "ar": "المولد النبوي",
+   "en": "Prophet Muhammad's Birthday (Tentative Date)",
+   "est": true
+  },
+  {
+   "d": "2027-10-06",
+   "type": "eg",
+   "src": "nager",
+   "ar": "عيد القوات المسلحة",
+   "en": "Armed Forces Day",
+   "est": false
+  }
+ ]
+}

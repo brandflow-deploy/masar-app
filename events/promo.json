@@ -1,0 +1,62 @@
+{
+ "fixed": [
+  {
+   "md": "01-01",
+   "ar": "رأس السنة",
+   "en": "New Year"
+  },
+  {
+   "md": "10-04",
+   "ar": "موسم الأوكازيون الشتوي",
+   "en": "Winter sale season"
+  },
+  {
+   "md": "12-25",
+   "ar": "الكريسماس",
+   "en": "Christmas"
+  }
+ ],
+ "computed": [
+  {
+   "rule": "black_friday",
+   "ar": "الجمعة البيضاء",
+   "en": "White Friday"
+  },
+  {
+   "rule": "back_to_school",
+   "ar": "العودة للمدارس",
+   "en": "Back to school"
+  },
+  {
+   "rule": "mid_year_sale",
+   "ar": "أوكازيون نص السنة",
+   "en": "Mid-year sale"
+  }
+ ],
+ "hijri": [
+  {
+   "hy": 1447,
+   "hm": 9,
+   "ar": "بداية رمضان",
+   "en": "Ramadan starts"
+  },
+  {
+   "hy": 1448,
+   "hm": 9,
+   "ar": "بداية رمضان",
+   "en": "Ramadan starts"
+  },
+  {
+   "hy": 1449,
+   "hm": 9,
+   "ar": "بداية رمضان",
+   "en": "Ramadan starts"
+  },
+  {
+   "hy": 1450,
+   "hm": 9,
+   "ar": "بداية رمضان",
+   "en": "Ramadan starts"
+  }
+ ]
+}
