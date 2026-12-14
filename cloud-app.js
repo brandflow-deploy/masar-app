@@ -863,6 +863,15 @@ function eventsFeed(){
    return {updated:a[0].updated,items:a[0].items,count:a[0].items.length};
   });
 }
+function bizEventsFeed(){
+ return fetch(SBURL+'/rest/v1/biz_events?select=id,field,title_ar,title_en,starts_on,ends_on,city,venue,fee,fee_note,url,source_name,source_url,note,updated_at&active=is.true&order=starts_on.asc',
+  {headers:{'apikey':SBKEY,'Authorization':'Bearer '+SBKEY}})
+  .then(function(r){return r.json()}).then(function(a){
+   if(!Array.isArray(a)||!a.length) return {updated:'',items:[],count:0};
+   var upd=a.map(function(x){return (x.updated_at||'').slice(0,10)}).sort().pop()||'';
+   return {updated:upd,items:a,count:a.length};
+  });
+}
 function myShares(){
  if(!sb||!me) return Promise.resolve([]);
  return sb.from('task_shares').select('*').eq('owner_id',me).eq('revoked',false).order('created_at',{ascending:false})
@@ -905,7 +914,7 @@ function delStep(id){
  return sb.from('task_steps').delete().eq('id',id).then(function(r){ if(r.error) throw r.error; return true });
 }
 
-window.masarCloud={cloudCard:cloudCard,personaChips:personaChips,personaEditors:personaEditors,sync:syncNow,adminPanel:adminPanel,push:{supported:pushSupported,subscribe:pushSubscribe,unsubscribe:pushUnsubscribe},cancelAccount:cancelAccount,isAdmin:function(){return isAdmin},email:function(){return myEmail},eventsFeed:eventsFeed,shares:{list:myShares,create:shareTask,revoke:revokeShare,steps:stepsFor,addStep:addStep,setStep:setStep,delStep:delStep,forMe:sharesForMe,toggle:shareToggle}};
+window.masarCloud={cloudCard:cloudCard,personaChips:personaChips,personaEditors:personaEditors,sync:syncNow,adminPanel:adminPanel,push:{supported:pushSupported,subscribe:pushSubscribe,unsubscribe:pushUnsubscribe},cancelAccount:cancelAccount,isAdmin:function(){return isAdmin},email:function(){return myEmail},eventsFeed:eventsFeed,bizEvents:bizEventsFeed,shares:{list:myShares,create:shareTask,revoke:revokeShare,steps:stepsFor,addStep:addStep,setStep:setStep,delStep:delStep,forMe:sharesForMe,toggle:shareToggle}};
 window.MASAR_ME=function(){return {email:myEmail,admin:isAdmin}};
 window.gateAuth=function(){ return false };
 S.roles=S.roles||[];
